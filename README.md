@@ -2,6 +2,8 @@
 
 《九章算术·方田》的**更相减损术**，一个能按的小页面。**单文件 HTML，无外部依赖。**
 
+**在线看：https://duferry.github.io/gengxiang-jiansun/**
+
 ![预览](preview.png)
 
 ## 怎么用
