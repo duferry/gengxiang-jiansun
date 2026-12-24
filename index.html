@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更相减损 · 古法编程</title>
+<style>
+  :root { --ink:#26332e; --paper:#f5efdd; --red:#9b3a2a; --seal:#a83a2d; --line:#b9ad8c; --gold:#c99745; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#2b302b; color:var(--ink); font-family: "KaiTi","STKaiti","楷体",serif; }
+  main { max-width: 980px; margin: 28px auto; background: var(--paper); border: 1px solid #a59a7e; box-shadow: 0 16px 40px #0008; padding: 34px 42px 26px; position:relative; }
+  main:before { content:""; position:absolute; inset:10px; border:1px solid #c7b995; pointer-events:none; }
+  .kicker { font-family:"Microsoft YaHei",sans-serif; font-size:13px; letter-spacing:.22em; color:#7a6d4f; }
+  h1 { font-size: 64px; font-weight:normal; letter-spacing:.16em; margin: 12px 0 2px; }
+  .quote { font-size: 19px; line-height:1.8; padding: 10px 16px; border-left: 4px solid var(--seal); background:#ece2c8; margin: 14px 0 24px; }
+  .quote small { display:block; color:#7d6e52; font-family:"Microsoft YaHei",sans-serif; font-size:12px; margin-top:6px; letter-spacing:.05em; }
+  .board { display:flex; align-items:center; gap:20px; flex-wrap:wrap; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding: 18px 0; }
+  label { font-size:20px; }
+  input { font: inherit; font-size:30px; width:150px; text-align:center; padding:5px 8px; background:#fffaf0; border:1px solid #9f9273; color:var(--ink); }
+  button { font-family:"KaiTi","STKaiti",serif; font-size:24px; padding: 7px 22px; border:1px solid #7f2e21; border-radius:2px; background:var(--seal); color:#fff8e6; cursor:pointer; letter-spacing:.15em; }
+  button:hover { background:#b34937; }
+  .work { display:grid; grid-template-columns: 300px 1fr; gap: 22px; margin-top:22px; }
+  .pane { border:1px solid var(--line); background:#faf5e8; padding: 14px 18px; min-height:160px; }
+  .pane h2 { margin:0 0 10px; font-weight:normal; font-size:20px; letter-spacing:.12em; color:#7a5c2e; border-bottom:1px dotted #b7a77e; padding-bottom:6px; }
+  .pane p { margin: 6px 0; font-size:19px; line-height:1.6; }
+  .big { font-size: 42px; letter-spacing:.05em; color:var(--seal); }
+  ol { margin:0; padding-left: 1.6em; font-size:18px; line-height:1.65; }
+  li { padding: 3px 0; border-bottom:1px dotted #d9ceb2; }
+  li span.num { font-family:Consolas,"Courier New",monospace; font-size:17px; color:#413724; }
+  .eq { color:var(--seal); font-size:1.08em; }
+  .result { font-size: 27px; margin-top:14px; line-height:1.5; color:#2b4a3b; }
+  .seal { position:absolute; right:36px; top:30px; border:2px solid var(--seal); color:var(--seal); width:64px; height:64px; display:grid; place-items:center; font-size:38px; transform: rotate(3deg); opacity:.86; }
+  footer { margin-top:20px; padding-top:10px; border-top:1px solid var(--line); font-family:"Microsoft YaHei",sans-serif; font-size:12px; color:#827457; display:flex; justify-content:space-between; gap:20px; }
+  .msg { color:var(--red); font-size:18px; margin-top:10px; min-height:1.2em; }
+  @media(max-width:720px){ main{margin:0;padding:24px 20px;} h1{font-size:44px}.work{grid-template-columns:1fr}.seal{display:none} }
+</style>
+</head>
+<body>
+<main>
+  <div class="seal">渡</div>
+  <div class="kicker">古法编程大赛 · 渡 · 2026-12-23</div>
+  <h1>更相减损</h1>
+  <div class="quote">可半者半之，不可半者，副置分母、子之数，以少减多，更相减损，求其等也。以等数约之。
+    <small>《九章算术·方田》 · 更相减损术</small></div>
+
+  <div class="board">
+    <label>数甲 <input id="a" type="number" value="49" min="1" max="999999" step="1"></label>
+    <label>数乙 <input id="b" type="number" value="91" min="1" max="999999" step="1"></label>
+    <button id="go" type="button">布　算</button>
+    <label style="font-size:16px;color:#746445"><input id="showhalf" type="checkbox" checked> 用「可半者半之」</label>
+  </div>
+  <div class="msg" id="msg" role="alert"></div>
+
+  <div class="work">
+    <section class="pane"><h2>等数</h2><div class="big" id="g">—</div><p id="frac"></p><p id="count"></p></section>
+    <section class="pane"><h2>术文 · 一步一步</h2><ol id="steps"></ol></section>
+  </div>
+
+  <footer><span>依《九章算术》的「更相减损术」：同偶则半，以少减多，等数即最大公约数。</span><span>一个 HTML · 无外部依赖</span></footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+function gcdSteps(A, B, useHalf) {
+  let a = A, b = B, times = 0;
+  const st = [];
+  if (useHalf) {
+    while (a % 2 === 0 && b % 2 === 0) {
+      st.push("可半者半之：" + a + "， " + b + " → " + (a/2) + "， " + (b/2));
+      a /= 2; b /= 2; times++;
+    }
+  }
+  st.push("副置两数：" + a + "， " + b);
+  while (a !== b) {
+    if (a > b) { st.push(a + " − " + b + " = " + (a - b)); a -= b; }
+    else { st.push(b + " − " + a + " = " + (b - a)); b -= a; }
+  }
+  st.push("两数相等：" + a + (times ? "；再乘回半去的 " + Math.pow(2,times) + " 倍" : ""));
+  return { g: a * Math.pow(2, times), steps: st, times: times };
+}
+function run() {
+  const av = Number($("a").value), bv = Number($("b").value);
+  $("msg").textContent = "";
+  if (!Number.isInteger(av) || !Number.isInteger(bv) || av < 1 || bv < 1 || av > 999999 || bv > 999999) {
+    $("msg").textContent = "请输入两个 1～999999 的整数。"; $("g").textContent = "—"; $("steps").innerHTML = ""; $("frac").textContent = ""; $("count").textContent = ""; return;
+  }
+  const r = gcdSteps(av, bv, $("showhalf").checked);
+  $("g").textContent = r.g;
+  $("frac").textContent = "以等数约之：" + av + "／" + r.g + " = " + (av/r.g) + "；" + bv + "／" + r.g + " = " + (bv/r.g);
+  $("count").textContent = "共 " + r.steps.length + " 步" + (r.times ? "（其中半了 " + r.times + " 次）" : "");
+  $("steps").innerHTML = r.steps.map(s => "<li><span class=num>" + s + "</span></li>").join("");
+}
+$("go").addEventListener("click", run);
+for (const id of ["a","b","showhalf"]) $(id).addEventListener("change", run);
+run();
+</script>
+</body>
+</html>
